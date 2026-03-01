@@ -1,0 +1,132 @@
+<!-- popup.html -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Lichess Commentary</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 10px;
+        width: 460px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      }
+
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+      .row.tight { margin-bottom: 6px; }
+      .grow { flex: 1; }
+
+      button { cursor: pointer; padding: 6px 10px; border-radius: 8px; border: 1px solid #d0d0d0; background: #fff; }
+      button.primary { border-color: #aaa; font-weight: 600; }
+      button.danger { border-color: #d8a1a1; }
+      button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid #d0d0d0;
+      }
+
+      .card {
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: #fafafa;
+      }
+      .title { font-weight: 700; margin-bottom: 6px; }
+      .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; font-size: 13px; }
+      .k { opacity: 0.75; }
+      .v { word-break: break-word; }
+
+      pre {
+        margin: 0;
+        width: 100%;
+        height: 220px;
+        overflow: auto;
+        background: #0b0b0b;
+        color: #e7e7e7;
+        padding: 10px;
+        border-radius: 10px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 12px;
+      }
+
+      .hint { font-size: 12px; opacity: 0.75; }
+      .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid #ddd; font-size: 12px; }
+    </style>
+  </head>
+
+  <body>
+    <div class="row">
+      <div class="grow">
+        <div class="hint">Backend base WS URL</div>
+        <input id="baseWsUrl" type="text" placeholder="ws://localhost:8000" />
+      </div>
+      <button id="saveBaseUrl" class="primary">Save</button>
+    </div>
+
+    <div class="card">
+      <div class="title">Current Tab</div>
+      <div class="kv">
+        <div class="k">Detected</div><div class="v" id="detectedSummary">—</div>
+        <div class="k">Players</div><div class="v" id="playersSummary">—</div>
+        <div class="k">WS Status</div><div class="v"><span id="wsBadge" class="badge mono">disconnected</span></div>
+        <div class="k">WS Game</div><div class="v mono" id="wsGame">—</div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button id="connect" class="primary">Connect</button>
+        <button id="disconnect">Disconnect</button>
+        <button id="refresh">Refresh</button>
+      </div>
+
+      <div class="hint" id="errorLine"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">Old Game Queue</div>
+      <div class="hint">Moves that arrived for a previous game after a game switch.</div>
+      <div class="row tight" style="margin-top:8px">
+        <div class="grow mono" id="queueSummary">None</div>
+      </div>
+      <div class="row">
+        <button id="continueQueue" class="primary" disabled>Continue (send queued moves)</button>
+        <button id="discardQueue" class="danger" disabled>Discard</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Audio</div>
+
+      <div class="row" style="margin-top:8px">
+        <button id="muteBtn">Mute</button>
+        <button id="unmuteBtn">Unmute</button>
+        <button id="stopAudioBtn">Stop</button>
+        <button id="clearAudioQueueBtn" class="danger">Clear Audio Queue</button>
+      </div>
+
+      <div class="row tight">
+        <div style="width:60px">Volume</div>
+        <input id="volumeSlider" type="range" min="0" max="100" value="100" style="flex:1" />
+        <div id="volumeLabel" class="mono" style="width:52px; text-align:right;">100%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px">
+        <div class="title" style="margin:0">Last commentary_audio JSON</div>
+        <button id="copyLast" class="mono">Copy</button>
+      </div>
+      <pre id="lastJson" class="mono">—</pre>
+    </div>
+
+    <div class="hint">Works on https://lichess.org/* (handles missing content script gracefully).</div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

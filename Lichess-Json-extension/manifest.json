@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Lichess Commentary Client",
+  "version": "2.0.0",
+  "description": "Connects Lichess move events to a backend websocket for commentary; shows status and queues in popup.",
+  "action": {
+    "default_title": "Lichess Commentary",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["tabs", "storage", "offscreen"],
+  "host_permissions": ["https://lichess.org/*", "http://localhost:8000/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://lichess.org/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
